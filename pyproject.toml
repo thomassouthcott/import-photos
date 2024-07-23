@@ -21,7 +21,7 @@ homepage = "https://hotdog.studio"
 github = "https://github.com/thomassouthcott/import-photos"
 
 [project.scripts]
-import_photos = "importphotos.main:main"
+import_photos = "importphotos.main:app"
 
 [tool.setuptools.package-data]
 importphotos = ["*.ini"]

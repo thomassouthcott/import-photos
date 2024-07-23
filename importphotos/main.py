@@ -3,15 +3,19 @@ import argparse
 import configparser as configParser
 import datetime
 import os
+import sys
+
+from PyQt5.QtWidgets import QApplication
 
 from importphotos.args import ArgumentParser
 from importphotos.config import Config
 from importphotos.helpers.cli import print_banner, print_dict, print_header, print_message, print_done, input_custom, input_date, input_yes_no
 from importphotos.lib import Folder, ImportJob, DeleteJob
 from importphotos.validators import FileValidator
+from importphotos.main_window import MainWindow
 
 #TODO: Change all uses of "Photo" to "Image" to be more generic, do this for the classes as well
-def main():
+def cli():
     """Main function for ImportPhotos.py"""
     print_banner("Thomas Southcott", 1.1)
 
@@ -161,3 +165,11 @@ def main():
         input("# Press enter to exit...")
     except EOFError:
         pass
+
+def main():
+    app = QApplication(sys.argv)
+
+    window = MainWindow()
+    window.show()
+
+    app.exec()
