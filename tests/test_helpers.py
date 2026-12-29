@@ -2,9 +2,15 @@
 import argparse
 import datetime
 
+import pytest
 from tabulate import tabulate
 
 import importphotos.helpers.cli
+
+@pytest.fixture(autouse=True)
+def terminal_width(monkeypatch):
+    """The expected lines below are 86 wide, one less than the terminal."""
+    monkeypatch.setenv("COLUMNS", "87")
 
 def test_find_last_space():
     """Test the _find_last_space function."""
@@ -83,8 +89,10 @@ def test_print_dict(capsys):
 # key2 # value2                                                                      #
 """
 
-def test_print_progress_bar(capsys):
+def test_print_progress_bar(capsys, monkeypatch):
     """Test the print_progress_bar function."""
+    # The bar fills the whole terminal, and these were written for 86 columns.
+    monkeypatch.setenv("COLUMNS", "86")
     importphotos.helpers.cli.print_progress_bar(0, 10, length=10)
     captured = capsys.readouterr()
     assert "\r#  |--------------------------------------------------------------------------| 0.0% #\r" in captured.out

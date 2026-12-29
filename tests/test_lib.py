@@ -1,5 +1,6 @@
 """Unit Tests for importphotos.lib module."""
 import datetime
+import os
 import pytest
 import shutil
 
@@ -316,12 +317,12 @@ def test_import_job_sort_files_by_date_two_folders(mocker):
     job = ImportJob(folder, "tests\\destination", False)
     jobs = job.sort_files_by_date()
     actual = jobs['2021-01']
-    assert actual.destination_folder == "tests\\destination\\2021-01"
+    assert actual.destination_folder == os.path.join("tests\\destination", "2021-01")
     assert actual._folder.photos == [photo]
     assert actual._folder.path == "tests\\data"
     assert actual.overwrite == job.overwrite
     actual = jobs['2021-02']
-    assert actual.destination_folder == "tests\\destination\\2021-02"
+    assert actual.destination_folder == os.path.join("tests\\destination", "2021-02")
     assert actual._folder.photos == [second_photo]
     assert actual._folder.path == "tests\\data"
     assert actual.overwrite == job.overwrite
@@ -346,15 +347,15 @@ def test_import_job_sort_files_by_date_verbose(mocker, capsys):
     mocker.patch("os.path.exists", return_value=True)
     mocker.patch("importphotos.lib.Photo._get_date_taken", side_effect=[taken, second_taken])
     folder = Folder("tests\\data")
-    photo = Photo("tests\\data\\IMG_20210101_000000.ARW")
-    second_photo = Photo("tests\\data\\IMG_20210201_000000.ARW")
+    photo = Photo(os.path.join("tests\\data", "IMG_20210101_000000.ARW"))
+    second_photo = Photo(os.path.join("tests\\data", "IMG_20210201_000000.ARW"))
     folder.add_photo(photo)
     folder.add_photo(second_photo)
     job = ImportJob(folder, "tests\\destination", False)
     jobs = job.sort_files_by_date(True)
     captured = capsys.readouterr()
-    assert "Sorting IMG_20210101_000000.ARW into tests\\destination\\2021-01" in captured.out
-    assert "Sorting IMG_20210201_000000.ARW into tests\\destination\\2021-02" in captured.out
+    assert "Sorting IMG_20210101_000000.ARW into " + os.path.join("tests\\destination", "2021-01") in captured.out
+    assert "Sorting IMG_20210201_000000.ARW into " + os.path.join("tests\\destination", "2021-02") in captured.out
 
 def test_import_job_str(mocker):
     """Test ImportJob class str."""
@@ -419,7 +420,7 @@ def test_folder_get_files_with_extension_no_recurse(mocker, capsys):
     assert "0 folders in tests\\data" in captured.out
     assert "IMG_20210101_000000.ARW" in captured.out
     assert "1 Not selected from tests\\data" in captured.out
-    assert "tests\\data\\IMG_20210101_000001.JPG" in captured.out
+    assert os.path.join("tests\\data", "IMG_20210101_000001.JPG") in captured.out
 
 def test_folder_get_files_with_extension_recurse(mocker, capsys):
     """Test Folder class get_files_with_extension."""
@@ -508,7 +509,8 @@ def test_photo_get_date_taken_no_exif_alternative_exif(mocker):
 
 def test_photo_get_date_taken_no_exif_no_alternative(mocker):
     """Test Photo class get_date_taken, no exif data, no alternative file to read."""
-    taken = datetime.datetime.fromisoformat("2021-01-01:00:00:00")
+    # The product reads the file's time as local time, so the test does too.
+    taken = datetime.datetime.fromtimestamp(1609459200.0)
     mocker.patch("os.path.exists", side_effect=[True, False, False])
     mock = mocker.MagicMock()
     mock.getexif.return_value = None
@@ -519,7 +521,8 @@ def test_photo_get_date_taken_no_exif_no_alternative(mocker):
 
 def test_photo_get_date_taken_no_exif_no_alternative_jpg(mocker):
     """Test Photo class get_date_taken, no exit, no alternative because it is a jpg."""
-    taken = datetime.datetime.fromisoformat("2021-01-01:00:00:00")
+    # The product reads the file's time as local time, so the test does too.
+    taken = datetime.datetime.fromtimestamp(1609459200.0)
     mocker.patch("os.path.exists", side_effect=[True, True, False])
     mock = mocker.MagicMock()
     mock.getexif.return_value = None
