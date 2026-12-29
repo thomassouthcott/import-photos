@@ -1,5 +1,7 @@
 Import Photos
 =============
+[![Tests](https://github.com/thomassouthcott/import-photos/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/thomassouthcott/import-photos/actions/workflows/tests.yml)
+
 <i>A Python tool for importing photos from a SD / Camera / Phone. </i>
 
 Sync photos from source folder to destination folder, examines EXIF data for date taken. Optionally can filter by timestamp and sort into folders by year-month.
@@ -47,6 +49,27 @@ Name of the sub-folder to copy files to. If not provided, will sort by year-mont
   <i>-d, --dry-run</i>        | Dry run. Does not copy files. |
   <i>-w, --overwrite </i>     | Overwrite files in destination folder. |
   <i>-v, --verbose </i>       | Verbose output. |
+
+## Tests
+The unit tests use pytest and pytest-mock:
+
+- `tests/test_args.py`: the command line arguments and their defaults.
+- `tests/test_config.py`: loading, checking and printing the configuration.
+- `tests/test_helpers.py`: the terminal output and the input prompts.
+- `tests/test_lib.py`: copying, deleting, filtering by date, sorting into year-month folders and reading the date a photo was taken.
+- `tests/test_validators.py`: the checks on file extensions and paths.
+
+`importphotos/main.py`, which ties these together, has no unit tests.
+
+Mocks stand in for looking up, listing, copying and deleting files, for opening images and reading their dates, for keyboard input and, in some tests, for reading and checking the configuration. No photos are needed. The folders an import job copies into are created for real, so a run leaves some empty ones behind.
+
+To run them, from the root of the repository:
+
+    $ pip install ".[test]"
+    $ coverage run -m pytest
+    $ coverage report
+
+GitHub Actions runs the same tests on Ubuntu and Windows, with Python 3.12 and 3.15, on every push to `master`, on every pull request and when started by hand. Each run shows the coverage table in its summary and keeps the JUnit file and the HTML coverage report as artefacts. A run fails if a test fails or coverage is under 73%.
 
 ## Special Thanks
 Here are some useful projects and answers I found that helped me out. Thank you.
