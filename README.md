@@ -6,6 +6,8 @@ Import Photos
 
 Sync photos from source folder to destination folder, examines EXIF data for date taken. Optionally can filter by timestamp and sort into folders by year-month.
 
+More about it: [hotdog.studio/side-quests/import-photos](https://hotdog.studio/side-quests/import-photos).
+
 ## Installation
 Edit importphotos/config.ini.
 <b>Example Config</b> - <i>config.ini</i>
